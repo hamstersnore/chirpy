@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 
 	"github.com/hamstersnore/chirpy/handlers"
+	"github.com/hamstersnore/chirpy/handlers/api"
 )
 
 type apiConfig struct {
@@ -51,6 +52,7 @@ func main() {
 	mux.HandleFunc("GET /api/healthz", handlers.HandlerHealthz)
 	mux.HandleFunc("GET /admin/metrics", apiCfg.handlerMetrics)
 	mux.HandleFunc("POST /admin/reset", apiCfg.handlerReset)
+	mux.HandleFunc("POST /api/validate_chirp", api.HandlerValidateChirp)
 
 	server := &http.Server{
 		Handler: mux,
