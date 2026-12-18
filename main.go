@@ -1,18 +1,25 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"sync/atomic"
 
 	"github.com/hamstersnore/chirpy/handlers"
 	"github.com/hamstersnore/chirpy/handlers/api"
+	"github.com/hamstersnore/chirpy/internal/database"
+
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
 )
 
 type apiConfig struct {
 	fileserverHits atomic.Int32
 	metricsHandler func(http.ResponseWriter, *http.Request)
+	dbQueries      *database.Queries
 }
 
 func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
@@ -44,7 +51,18 @@ func (cfg *apiConfig) handlerReset(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	err := godotenv.Load()
+	if err != nil {
+		log.Fatalf("Error loading .env file -> %v", err)
+	}
+	db, err := sql.Open("postgres", os.Getenv("DB_URL"))
+	if err != nil {
+		log.Panicf("Error opening database: %v", err)
+	}
+
 	apiCfg := &apiConfig{}
+	apiCfg.dbQueries = database.New(db)
+
 	const port = "8080"
 
 	mux := http.NewServeMux()
