@@ -19,7 +19,7 @@ import (
 type apiConfig struct {
 	fileserverHits atomic.Int32
 	metricsHandler func(http.ResponseWriter, *http.Request)
-	dbQueries      *database.Queries
+	db             *database.Queries
 }
 
 func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
@@ -55,13 +55,17 @@ func main() {
 	if err != nil {
 		log.Fatalf("Error loading .env file -> %v", err)
 	}
-	db, err := sql.Open("postgres", os.Getenv("DB_URL"))
+	connString := os.Getenv("DB_URL")
+	if connString == "" {
+		log.Fatal("Connection string not set")
+	}
+	db, err := sql.Open("postgres", connString)
 	if err != nil {
-		log.Panicf("Error opening database: %v", err)
+		log.Fatalf("Error opening database: %v", err)
 	}
 
 	apiCfg := &apiConfig{}
-	apiCfg.dbQueries = database.New(db)
+	apiCfg.db = database.New(db)
 
 	const port = "8080"
 
