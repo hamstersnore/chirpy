@@ -25,12 +25,12 @@ func HandlerCreateUser(w http.ResponseWriter, r *http.Request, cfg *config.ApiCo
 	var req createUserRequest
 	err := decoder.Decode(&req)
 	if err != nil {
-		respondWithJSON(w, http.StatusBadRequest, "Not expected content")
+		respondWithJSON(w, http.StatusBadRequest, "Not expected content", nil)
 		return
 	}
 	user, err := cfg.Db.CreateUser(r.Context(), req.Email)
 	if err != nil {
-		respondWithJSON(w, http.StatusInternalServerError, "Error inserting user in DB")
+		respondWithJSON(w, http.StatusInternalServerError, "Error inserting user in DB", nil)
 		return
 	}
 	res := createUserResponse{
@@ -39,5 +39,5 @@ func HandlerCreateUser(w http.ResponseWriter, r *http.Request, cfg *config.ApiCo
 		UpdatedAt: user.UpdatedAt,
 		Email:     user.Email,
 	}
-	respondWithJSON(w, http.StatusCreated, res)
+	respondWithJSON(w, http.StatusCreated, res, nil)
 }
