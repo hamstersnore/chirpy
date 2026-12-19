@@ -6,11 +6,14 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/hamstersnore/chirpy/internal/auth"
 	"github.com/hamstersnore/chirpy/internal/config"
+	"github.com/hamstersnore/chirpy/internal/database"
 )
 
 type createUserRequest struct {
-	Email string `json:"email"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
 type createUserResponse struct {
@@ -28,7 +31,12 @@ func HandlerCreateUser(w http.ResponseWriter, r *http.Request, cfg *config.ApiCo
 		respondWithJSON(w, http.StatusBadRequest, "Not expected content", nil)
 		return
 	}
-	user, err := cfg.Db.CreateUser(r.Context(), req.Email)
+	hashed_password, err := auth.HashPassword(req.Password)
+	params := database.CreateUserParams{
+		Email:          req.Email,
+		HashedPassword: hashed_password,
+	}
+	user, err := cfg.Db.CreateUser(r.Context(), params)
 	if err != nil {
 		respondWithJSON(w, http.StatusInternalServerError, "Error inserting user in DB", nil)
 		return

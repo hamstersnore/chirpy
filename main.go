@@ -47,6 +47,7 @@ func main() {
 	mux.HandleFunc("POST /api/chirps", middleware.PassConfigurationMiddleware(api.HandlerCreateChirp, apiCfg))
 	mux.HandleFunc("GET /api/chirps", middleware.PassConfigurationMiddleware(api.HandlerGetAllChirps, apiCfg))
 	mux.HandleFunc("GET /api/chirps/{chirpId}", middleware.PassConfigurationMiddleware(api.HandlerGetChirp, apiCfg))
+	mux.HandleFunc("POST /api/login", middleware.PassConfigurationMiddleware(api.HandlerLogin, apiCfg))
 
 	server := &http.Server{
 		Handler: mux,
