@@ -14,6 +14,7 @@ type ApiConfig struct {
 	MetricsHandler func(http.ResponseWriter, *http.Request)
 	Db             *database.Queries
 	Platform       string
+	JwtSecret      string
 }
 
 func (cfg *ApiConfig) MiddlewareMetricsInc(next http.Handler) http.Handler {

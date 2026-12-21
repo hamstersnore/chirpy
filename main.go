@@ -31,8 +31,9 @@ func main() {
 	}
 
 	apiCfg := &config.ApiConfig{
-		Db:       database.New(db),
-		Platform: os.Getenv("PLATFORM"),
+		Db:        database.New(db),
+		Platform:  os.Getenv("PLATFORM"),
+		JwtSecret: os.Getenv("JWT_SECRET"),
 	}
 	apiCfg.Db = database.New(db)
 

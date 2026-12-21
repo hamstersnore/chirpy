@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/hamstersnore/chirpy/internal/auth"
 	"github.com/hamstersnore/chirpy/internal/config"
 	"github.com/hamstersnore/chirpy/internal/database"
 	"github.com/hamstersnore/chirpy/models"
@@ -30,9 +31,17 @@ func HandlerCreateChirp(w http.ResponseWriter, r *http.Request, cfg *config.ApiC
 		respondWithJSON(w, http.StatusBadRequest, baseErrorResponse{Error: err.Error()}, err)
 		return
 	}
+	token, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithJSON(w, http.StatusBadRequest, baseErrorResponse{Error: "Token not found"}, err)
+	}
+	userId, err := auth.ValidateJWT(token, cfg.JwtSecret)
+	if err != nil {
+		respondWithJSON(w, http.StatusUnauthorized, baseErrorResponse{Error: "Invalid JWT"}, err)
+	}
 	dbChirp, err := cfg.Db.CreateChirp(r.Context(), database.CreateChirpParams{
 		Body:   cleanedMsg,
-		UserID: req.UserId,
+		UserID: userId,
 	})
 	if err != nil {
 		respondWithJSON(

@@ -53,3 +53,15 @@ func TestMakeJWT(t *testing.T) {
 func TestValidateJWT(t *testing.T) {
 
 }
+
+func TestGetBearerToken(t *testing.T) {
+	headers := make(map[string][]string)
+	headers["Authorization"] = append(headers["Authorization"], "Bearer qwertyuiop")
+	actual, err := auth.GetBearerToken(headers)
+	if err != nil {
+		t.Error(err)
+	}
+	if actual != "qwertyuiop" {
+		t.Error("Not coincident")
+	}
+}
