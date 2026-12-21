@@ -10,7 +10,8 @@ import (
 func HandlerGetAllChirps(w http.ResponseWriter, r *http.Request, cfg *config.ApiConfig) {
 	chirps, err := cfg.Db.GetAllChirps(r.Context())
 	if err != nil {
-		respondWithJSON(w, http.StatusInternalServerError, baseErrorResponse{error: "Something went wrong"}, err)
+		respondWithJSON(w, http.StatusInternalServerError, baseErrorResponse{Error: "Something went wrong"}, err)
+		return
 	}
 	var res []models.Chirp
 	for i := range chirps {

@@ -7,7 +7,7 @@ import (
 )
 
 type baseErrorResponse struct {
-	error string
+	Error string `json:"error"`
 }
 
 func respondWithError(w http.ResponseWriter, code int, msg string) {

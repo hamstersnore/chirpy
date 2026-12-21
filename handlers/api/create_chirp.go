@@ -22,12 +22,12 @@ func HandlerCreateChirp(w http.ResponseWriter, r *http.Request, cfg *config.ApiC
 	var req createChirpRequest
 	err := decoder.Decode(&req)
 	if err != nil {
-		respondWithJSON(w, http.StatusBadRequest, baseErrorResponse{error: "Invalid request"}, err)
+		respondWithJSON(w, http.StatusBadRequest, baseErrorResponse{Error: "Invalid request"}, err)
 		return
 	}
 	cleanedMsg, err := validateChirp(req.Body)
 	if err != nil {
-		respondWithJSON(w, http.StatusBadRequest, baseErrorResponse{error: err.Error()}, err)
+		respondWithJSON(w, http.StatusBadRequest, baseErrorResponse{Error: err.Error()}, err)
 		return
 	}
 	dbChirp, err := cfg.Db.CreateChirp(r.Context(), database.CreateChirpParams{
@@ -39,7 +39,7 @@ func HandlerCreateChirp(w http.ResponseWriter, r *http.Request, cfg *config.ApiC
 			w,
 			http.StatusInternalServerError,
 			baseErrorResponse{
-				error: "Something went wrong",
+				Error: "Something went wrong",
 			},
 			err)
 		return

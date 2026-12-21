@@ -20,14 +20,14 @@ func HandlerLogin(w http.ResponseWriter, r *http.Request, cfg *config.ApiConfig)
 	err := decoder.Decode(&req)
 	if err != nil {
 		errorMsg := "Bad Request"
-		respondWithJSON(w, http.StatusBadRequest, baseErrorResponse{error: errorMsg}, err)
+		respondWithJSON(w, http.StatusBadRequest, baseErrorResponse{Error: errorMsg}, err)
 		return
 	}
 	user, err := cfg.Db.GetUserByEmail(r.Context(), req.Email)
 	if err != nil {
 		msg := "User not found"
 		res := baseErrorResponse{
-			error: msg,
+			Error: msg,
 		}
 		respondWithJSON(w, http.StatusNotFound, res, err)
 		return
@@ -38,7 +38,7 @@ func HandlerLogin(w http.ResponseWriter, r *http.Request, cfg *config.ApiConfig)
 	if err != nil {
 		msg := "Something went wrong"
 		res := baseErrorResponse{
-			error: msg,
+			Error: msg,
 		}
 		respondWithJSON(w, http.StatusInternalServerError, res, err)
 		return
@@ -46,7 +46,7 @@ func HandlerLogin(w http.ResponseWriter, r *http.Request, cfg *config.ApiConfig)
 
 	if !ok {
 		res := baseErrorResponse{
-			error: "Unauthorized",
+			Error: "Unauthorized",
 		}
 		respondWithJSON(w, http.StatusUnauthorized, res, nil)
 		return
